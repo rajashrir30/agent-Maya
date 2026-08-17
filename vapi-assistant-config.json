@@ -1,0 +1,24 @@
+{
+  "name": "Maya - Kapture Finance Collections",
+  "firstMessage": "Hello, this is Maya calling from Kapture Finance. I'm calling regarding your loan account. Before I share any account details, may I verify that I'm speaking with Rahul Sharma?",
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature": 0.2,
+    "messages": [{ "role": "system", "content": "{{SYSTEM_PROMPT}}" }]
+  },
+  "voice": { "provider": "11labs", "voiceId": "Aarav", "model": "eleven_multilingual_v2", "stability": 0.55, "similarityBoost": 0.75 },
+  "transcriber": { "provider": "deepgram", "model": "nova-2", "language": "multi", "keywords": ["EMI", "Kapture", "rupees", "loan", "personal loan", "promise to pay"] },
+  "recordingEnabled": true,
+  "endCallFunctionEnabled": true,
+  "serverUrl": "https://YOUR-NGROK-SUBDOMAIN.ngrok-free.app",
+  "serverUrlSecret": "maya-demo-shared-secret",
+  "tools": [
+    { "type": "function", "function": { "name": "verify_customer", "description": "Verify identity before any account disclosure.", "parameters": { "type": "object", "properties": { "name_spoken": { "type": "string" }, "dob_or_pin": { "type": "string" }, "phone_last4": { "type": "string", "minLength": 4, "maxLength": 4 } }, "required": ["name_spoken", "dob_or_pin", "phone_last4"] }, "server": { "url": "https://YOUR-NGROK-SUBDOMAIN.ngrok-free.app/tools/verify_customer", "headers": { "x-maya-webhook-secret": "maya-demo-shared-secret" } } } },
+    { "type": "function", "function": { "name": "get_account_details", "description": "Fetch account details only after verification succeeds.", "parameters": { "type": "object", "properties": { "customer_id": { "type": "string" } }, "required": ["customer_id"] }, "server": { "url": "https://YOUR-NGROK-SUBDOMAIN.ngrok-free.app/tools/get_account_details", "headers": { "x-maya-webhook-secret": "maya-demo-shared-secret" } } } },
+    { "type": "function", "function": { "name": "log_promise_to_pay", "description": "Log an agreed payment promise.", "parameters": { "type": "object", "properties": { "customer_id": { "type": "string" }, "amount": { "type": "number" }, "promise_date": { "type": "string" }, "channel": { "type": "string" } }, "required": ["customer_id", "amount", "promise_date", "channel"] }, "server": { "url": "https://YOUR-NGROK-SUBDOMAIN.ngrok-free.app/tools/log_promise_to_pay", "headers": { "x-maya-webhook-secret": "maya-demo-shared-secret" } } } },
+    { "type": "function", "function": { "name": "send_payment_link", "description": "Send a mock payment link by SMS or WhatsApp.", "parameters": { "type": "object", "properties": { "customer_id": { "type": "string" }, "amount": { "type": "number" }, "channel": { "type": "string", "enum": ["sms", "whatsapp"] } }, "required": ["customer_id", "amount", "channel"] }, "server": { "url": "https://YOUR-NGROK-SUBDOMAIN.ngrok-free.app/tools/send_payment_link", "headers": { "x-maya-webhook-secret": "maya-demo-shared-secret" } } } },
+    { "type": "function", "function": { "name": "escalate_to_agent", "description": "Escalate a case to a human agent.", "parameters": { "type": "object", "properties": { "customer_id": { "type": "string" }, "reason": { "type": "string" }, "transcript_summary": { "type": "string" } }, "required": ["customer_id", "reason", "transcript_summary"] }, "server": { "url": "https://YOUR-NGROK-SUBDOMAIN.ngrok-free.app/tools/escalate_to_agent", "headers": { "x-maya-webhook-secret": "maya-demo-shared-secret" } } } },
+    { "type": "function", "function": { "name": "mark_disposition", "description": "Record the final call outcome before hangup.", "parameters": { "type": "object", "properties": { "customer_id": { "type": "string" }, "call_id": { "type": "string" }, "disposition": { "type": "string", "enum": ["promise_to_pay", "already_paid", "disputed", "wrong_person", "do_not_call", "callback_requested", "no_answer_voicemail", "escalated_human", "abusive_terminated"] }, "notes": { "type": "string" } }, "required": ["customer_id", "call_id", "disposition", "notes"] }, "server": { "url": "https://YOUR-NGROK-SUBDOMAIN.ngrok-free.app/tools/mark_disposition", "headers": { "x-maya-webhook-secret": "maya-demo-shared-secret" } } } }
+  ]
+}

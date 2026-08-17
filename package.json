@@ -1,0 +1,10 @@
+{
+  "name": "maya-collections-voicebot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local mock webhook backend for the Maya collections voicebot demo",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "body-parser": "^1.20.2", "express": "^4.21.2" }
+}
